@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark-mode">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>L'Ambroisie & Gold</title>
+  
+  <meta name="description" content="Explore the premium gourmet menu of L'Ambroisie & Gold. Order directly via WhatsApp.">
+  <meta name="theme-color" content="#0B0C10">
+
+  <!-- Google Fonts for Bilingual Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Inter:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="styles.css">
+
+  <!-- Firebase Compat CDN Libraries -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+  
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            gold: {
+              DEFAULT: '#F5A623',
+              light: '#FFD700',
+              dark: '#C87B00',
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-[var(--color-bg)] text-[var(--color-text-primary)] transition-colors duration-300 antialiased font-cairo pb-36">
+<div id="page-wrapper" class="relative">
+
+  <!-- Ambient Luxury Glow Blobs -->
+  <div class="glow-blob top-10 -left-20"></div>
+  <div class="glow-blob top-[60vh] -right-20"></div>
+
+  <!-- Top Utilities Bar -->
+  <div class="relative z-50 max-w-4xl mx-auto px-4 pt-4 flex justify-between items-center gap-2">
+    <!-- Live Status Indicators -->
+    <div id="status-indicator-container" class="text-xs font-bold select-none flex items-center gap-1.5 transition-colors duration-300">
+      <span id="status-dot" class="w-2.5 h-2.5 rounded-full bg-green-500 animate-ping"></span>
+      <span id="header-status-text">مفتوح الآن لتلقي الطلبات</span>
+    </div>
+    
+    <div class="flex items-center gap-2 flex-shrink-0">
+      <!-- Dark/Light Theme Switcher -->
+      <button onclick="toggleTheme()" class="w-9 h-9 rounded-full bg-white/5 border border-[var(--color-card-border)] flex items-center justify-center hover:border-gold transition-all text-white active:scale-90" id="theme-toggle-btn">
+        <span>🌙</span>
+      </button>
+      <!-- Bilingual Switcher Button -->
+      <button onclick="toggleLanguage()" class="px-4 py-1.5 rounded-full bg-white/5 border border-[var(--color-card-border)] hover:border-gold text-[var(--color-text-primary)] text-xs font-bold transition-all shadow-md active:scale-95 flex items-center gap-1.5 select-none">
+        <span class="text-gold">🌐</span>
+        <span id="lang-btn-text">English</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Header Banner -->
+  <header class="relative z-10 pt-8 pb-4 px-4 text-center max-w-4xl mx-auto flex flex-col items-center">
+    <div class="inline-flex items-center justify-center w-16 h-16 rounded-full border-2 border-gold/30 bg-white/5 mb-4 shadow-xl shadow-gold/5 backdrop-blur-sm">
+      <span class="font-serif text-2xl font-extrabold text-gold-gradient select-none">LG</span>
+    </div>
+    <h1 id="restaurant-title" class="text-2xl md:text-4xl font-extrabold text-[var(--color-text-primary)] mb-2 leading-relaxed font-cairo font-black max-w-full px-2">
+      لامبروزي آند جولد
+    </h1>
+    <p id="restaurant-subtitle" class="text-gold tracking-widest text-[11px] md:text-xs uppercase font-semibold select-none leading-relaxed max-w-full px-2">
+      ✦ فخامة الضيافة وأشهى المأكولات الفاخرة ✦
+    </p>
+  </header>
+
+  <!-- Promotions Carousel -->
+  <section class="relative z-20 max-w-4xl mx-auto px-4 mb-6">
+    <h2 class="text-sm md:text-base font-bold mb-3 text-gold flex items-center gap-2 select-none">
+      <span id="section-offers-title">🔥 عروضنا الفاخرة لليوم</span>
+    </h2>
+    <div class="relative overflow-hidden rounded-2xl border border-[var(--color-card-border)] bg-white/[0.02] aspect-[21/9] md:aspect-[3/1] shadow-xl">
+      <div id="offers-slider-container" class="w-full h-full flex transition-transform duration-500 ease-out"></div>
+      <div id="slider-dots" class="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5 z-10"></div>
+    </div>
+  </section>
+
+  <!-- Live Search Component -->
+  <div class="relative z-20 max-w-4xl mx-auto px-4 mb-6">
+    <div class="relative">
+      <input type="text" id="search-input" oninput="filterMenu()" 
+             class="w-full bg-white/5 border border-[var(--color-card-border)] rounded-xl px-11 py-3 text-sm text-[var(--color-text-primary)] placeholder-gray-500 transition-all focus:border-gold"
+             placeholder="ابحث في المنيو...">
+      <div class="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none text-gray-500" id="search-icon-pos">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sticky Categories Navigation bar -->
+  <nav class="sticky top-0 z-30 glass-nav py-3 px-4 shadow-xl">
+    <div class="max-w-4xl mx-auto flex items-center gap-2 overflow-x-auto no-scrollbar scroll-smooth" id="category-bar"></div>
+  </nav>
+
+  <!-- Menu Cards container -->
+  <main class="relative z-10 max-w-4xl mx-auto px-4 mt-6">
+    <div id="menu-container"></div>
+  </main>
+
+  <footer class="relative z-10 bg-black/20 border-t border-white/5 py-8 text-center text-xs text-gray-500 select-none">
+    <p class="mb-2" id="footer-copy">© 2026 لامبروزي آند جولد. جميع الحقوق محفوظة.</p>
+    <p id="footer-subcopy">منيو إلكتروني فاخر • اطلب مباشرة عبر الواتساب</p>
+  </footer>
+
+  <!-- Floating Cart bar -->
+  <div id="floating-cart-bar" class="fixed bottom-6 left-1/2 -translate-x-1/2 w-[92%] max-w-md z-40 bg-gold-gradient rounded-2xl p-4 shadow-2xl flex items-center justify-between cursor-pointer transform translate-y-24 opacity-0 transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] select-none pulse-gold">
+    <div class="flex items-center gap-3">
+      <div class="bg-black/20 p-2 rounded-lg text-black" id="cart-icon-wrapper">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+      </div>
+      <div>
+        <span id="floating-cart-title" class="block text-black font-bold text-sm md:text-base leading-none mb-1">عرض الطلب</span>
+        <span id="floating-count" class="block text-black/75 text-xs font-semibold">0 صنف</span>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <span id="floating-total" class="text-black font-black text-base md:text-lg">0 ج.م</span>
+      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 text-black transform rotate-180" id="cart-arrow-icon"><polyline points="9 18 15 12 9 6"></polyline></svg>
+    </div>
+  </div>
+
+  <!-- Slide up checkout sheet -->
+  <div id="cart-modal" class="fixed inset-0 z-50 flex items-end justify-center hidden">
+    <div id="modal-overlay" class="absolute inset-0 bg-black/80 backdrop-blur-sm opacity-0 transition-opacity duration-300"></div>
+    <div id="modal-container" class="relative z-10 w-full max-w-md bg-[var(--color-modal-bg)] border-t border-white/10 rounded-t-[2.5rem] shadow-2xl flex flex-col max-h-[85vh] transform translate-y-full bottom-sheet">
+      <div class="w-12 h-1 bg-white/10 rounded-full mx-auto my-3 flex-shrink-0"></div>
+
+      <!-- Checkout Header -->
+      <div class="px-6 pb-4 border-b border-white/5 flex items-center justify-between flex-shrink-0">
+        <div class="flex items-center gap-2">
+          <h2 id="cart-header-title" class="text-lg font-bold text-[var(--color-text-primary)]">سلة المشتريات</h2>
+          <span id="cart-badge" class="hidden bg-[#F5A623]/10 border border-[#F5A623]/30 text-[#F5A623] text-xs font-bold px-2 py-0.5 rounded-full select-none">0</span>
+        </div>
+        <button id="close-modal-btn" class="w-8 h-8 rounded-full bg-white/5 border border-white/5 flex items-center justify-center text-gray-400 hover:text-[var(--color-text-primary)] hover:bg-white/10 transition-all select-none">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+
+      <!-- Modal Contents -->
+      <div class="flex-grow overflow-y-auto px-6 py-4 no-scrollbar">
+        <!-- Selected Items and Clear cart -->
+        <div class="mb-6">
+          <div class="flex items-center justify-between mb-3 select-none">
+            <h3 id="section-items-title" class="text-xs uppercase font-bold tracking-wider text-gray-500">الأصناف المختارة</h3>
+            <button onclick="clearCart()" class="text-xs text-red-500 hover:text-red-400 font-bold flex items-center gap-1 active:scale-95 transition-all">
+              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+              <span id="btn-clear-cart-text">تفريغ السلة</span>
+            </button>
+          </div>
+          <div id="modal-items-list" class="divide-y divide-white/5"></div>
+        </div>
+
+        <!-- Dynamic Invoice Summary -->
+        <div id="invoice-preview" class="hidden mb-6 border border-white/5 rounded-xl bg-white/[0.01] p-4">
+          <h3 id="invoice-title" class="text-xs uppercase font-bold tracking-wider text-gray-500 mb-3 select-none flex items-center gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-[#F5A623]"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+            ملخص الفاتورة
+          </h3>
+          <div id="invoice-content" class="text-xs space-y-1.5 text-gray-400"></div>
+        </div>
+
+        <!-- Forms Delivery Constraint inputs -->
+        <div class="border-t border-white/5 pt-6 pb-4">
+          <h3 id="checkout-section-title" class="text-xs uppercase font-bold tracking-wider text-gray-500 mb-4 select-none">بيانات استلام الأوردر</h3>
+          
+          <div class="grid grid-cols-2 gap-2 bg-white/5 border border-white/5 rounded-xl p-1 mb-5">
+            <button type="button" id="btn-dinein" class="py-2 px-3 rounded-lg text-sm font-semibold transition-all select-none">🛍️ تيك أواي</button>
+            <button type="button" id="btn-delivery" class="py-2 px-3 rounded-lg text-sm font-semibold transition-all select-none">🚗 دليفري</button>
+          </div>
+
+          <form id="checkout-form" class="space-y-4 text-right">
+            <div>
+              <label for="name-input" id="label-name" class="block text-xs font-semibold text-gray-400 mb-1.5">الاسم بالكامل *</label>
+              <input type="text" id="name-input" required class="w-full bg-white/5 border border-[var(--color-card-border)] rounded-xl px-4 py-3 text-sm text-[var(--color-text-primary)] placeholder-gray-600 transition-all focus:border-gold">
+            </div>
+            <div>
+              <label for="phone-input" id="label-phone" class="block text-xs font-semibold text-gray-400 mb-1.5">رقم الهاتف *</label>
+              <input type="tel" id="phone-input" class="w-full bg-white/5 border border-[var(--color-card-border)] rounded-xl px-4 py-3 text-sm text-[var(--color-text-primary)] placeholder-gray-600 transition-all focus:border-gold">
+            </div>
+            <div id="address-container">
+              <label id="address-label" class="block text-xs font-semibold text-gray-400 mb-1.5">عنوان التوصيل بالكامل *</label>
+              <input type="text" id="address-input" class="w-full bg-white/5 border border-[var(--color-card-border)] rounded-xl px-4 py-3 text-sm text-[var(--color-text-primary)] placeholder-gray-600 transition-all focus:border-gold">
+            </div>
+
+            <!-- Share current location button -->
+            <div id="location-container" class="space-y-2">
+              <label id="location-label" class="block text-xs font-semibold text-gray-400">موقع التسليم الجغرافي</label>
+              <div class="flex gap-2">
+                <input type="text" id="location-input" readonly class="w-full bg-white/5 border border-[var(--color-card-border)] rounded-xl px-4 py-3 text-xs text-[var(--color-text-primary)] placeholder-gray-600 transition-all truncate focus:border-gold" placeholder="أدخل موقعك عبر الزر الجانبي">
+                <button type="button" id="share-location-btn" onclick="shareMyLocation()" class="px-3 rounded-xl bg-gold text-black font-semibold text-xs whitespace-nowrap active:scale-95 transition-all flex items-center justify-center gap-1">
+                  📍 تحديد موقعي
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label id="notes-label" class="block text-xs font-semibold text-gray-400 mb-1.5">ملاحظات وطلبات خاصة (اختياري)</label>
+              <textarea id="notes-input" rows="2" class="w-full bg-white/5 border border-[var(--color-card-border)] rounded-xl px-4 py-3 text-sm text-[var(--color-text-primary)] placeholder-gray-600 transition-all resize-none focus:border-gold"></textarea>
+            </div>
+            <button type="submit" class="hidden" id="form-submit-trigger"></button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Final Total price area -->
+      <div class="px-6 py-5 border-t border-white/5 bg-black/40 rounded-b-[2.5rem] flex-shrink-0">
+        <div class="flex justify-between items-center mb-4">
+          <span id="footer-total-label" class="text-sm font-semibold text-gray-400">الإجمالي الكلي</span>
+          <span id="modal-total" class="text-xl md:text-2xl font-black text-[var(--color-text-primary)]">0 ج.م</span>
+        </div>
+        <button type="button" id="checkout-submit-btn" onclick="document.getElementById('form-submit-trigger').click()" class="w-full bg-gold-gradient hover:bg-gold-light text-black font-extrabold py-4 px-6 rounded-2xl flex items-center justify-center gap-3 transition-all select-none">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 2L11 13"></path><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+          <span id="checkout-btn-text">إرسال الفاتورة عبر واتساب</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Success confirmation Dialog -->
+  <div id="success-modal" class="fixed inset-0 z-50 flex items-center justify-center hidden">
+    <div id="success-overlay" class="absolute inset-0 bg-black/90 backdrop-blur-md opacity-0 transition-opacity duration-300"></div>
+    <div id="success-container" class="relative z-10 w-[92%] max-w-sm bg-[var(--color-modal-bg)] border border-white/10 rounded-3xl p-6 shadow-2xl text-center transform scale-95 opacity-0 transition-all duration-300">
+      <div class="w-16 h-16 bg-green-500/10 border border-green-500/30 text-green-500 rounded-full flex items-center justify-center mx-auto mb-4 animate-bounce">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="3" stroke="currentColor" class="w-8 h-8"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
+      </div>
+      <h3 id="success-title" class="text-xl md:text-2xl font-bold text-white mb-2">تم تحضير الطلب!</h3>
+      <p id="success-desc" class="text-gray-400 text-sm mb-6 leading-relaxed">جاري فتح الواتساب لإتمام إرسال الفاتورة للمطعم...</p>
+      
+      <div id="customer-copy-section" class="hidden border-t border-white/5 pt-4 mb-4">
+        <p id="success-copy-text" class="text-xs text-gray-500 mb-3">هل ترغب بالحصول على نسخة للفاتورة لهاتفك؟</p>
+        <button id="send-customer-copy-btn" class="w-full bg-[#25D366] text-white font-extrabold py-3.5 px-4 rounded-2xl flex items-center justify-center gap-2 transition-all text-sm">
+          إرسال نسخة لواتسابي الخاص
+        </button>
+      </div>
+      <button type="button" id="success-done-btn" class="w-full bg-white/5 border border-white/10 hover:bg-white/10 text-white font-bold py-3.5 px-4 rounded-2xl transition-all text-sm select-none">إغلاق</button>
+    </div>
+  </div>
+
+</div>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,179 @@
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Inter:wght@300;400;500;600;700;900&display=swap');
+
+/* Color Variables for Smooth Light/Dark Mode Switching */
+:root {
+  --color-bg: #0B0C10;
+  --color-text-primary: #FFFFFF;
+  --color-text-secondary: #9CA3AF;
+  --color-card-bg: rgba(255, 255, 255, 0.03);
+  --color-card-border: rgba(255, 255, 255, 0.07);
+  --color-nav-bg: rgba(11, 12, 16, 0.85);
+  --color-gold: #F5A623;
+  --color-modal-bg: #0F1015;
+}
+
+html.light-mode {
+  --color-bg: #F9F6F0; /* Elegant Warm Cream Background */
+  --color-text-primary: #1C1C1E; /* Deep Charcoal Slate Text */
+  --color-text-secondary: #5A5A5F;
+  --color-card-bg: rgba(0, 0, 0, 0.02);
+  --color-card-border: rgba(0, 0, 0, 0.08);
+  --color-nav-bg: rgba(249, 246, 240, 0.9);
+  --color-gold: #D4AF37; /* Warm Classic Metallic Gold */
+  --color-modal-bg: #FFFFFF;
+}
+
+/* Typography styles */
+.font-cairo { font-family: 'Cairo', sans-serif; }
+.font-inter { font-family: 'Inter', sans-serif; }
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 84px;
+  height: 100%;
+}
+
+body {
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Custom Scrollbars */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-bg);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(245, 166, 35, 0.35);
+  border-radius: 99px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-gold);
+}
+
+.glass-card {
+  background: var(--color-card-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--color-card-border);
+  box-shadow: 0 8px 30px 0 rgba(0, 0, 0, 0.3);
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.glass-card:hover {
+  border-color: rgba(245, 166, 35, 0.2);
+  box-shadow: 0 12px 40px 0 rgba(245, 166, 35, 0.08);
+  transform: translateY(-4px);
+}
+
+.glass-nav {
+  background: var(--color-nav-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--color-card-border);
+  transition: background-color 0.3s, border-color 0.3s;
+}
+
+/* Hide navigation scrollbar dynamically */
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+.text-gold-gradient {
+  background: linear-gradient(135deg, #FFD700 0%, #F5A623 50%, #C87B00 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.bg-gold-gradient {
+  background: linear-gradient(135deg, #FFD700 0%, #F5A623 100%);
+  box-shadow: 0 4px 20px rgba(245, 166, 35, 0.3);
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.bg-gold-gradient:hover {
+  background: linear-gradient(135deg, #FFE259 0%, #FFA751 100%);
+  box-shadow: 0 6px 24px rgba(245, 166, 35, 0.45);
+}
+
+.glow-blob {
+  position: absolute;
+  width: 280px;
+  height: 280px;
+  background: radial-gradient(circle, rgba(245, 166, 35, 0.05) 0%, rgba(245, 166, 35, 0) 70%);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+  filter: blur(40px);
+}
+
+/* Clean sliding category active underline animation */
+.nav-tab-active {
+  color: #FFFFFF !important;
+  border-color: var(--color-gold) !important;
+  background-color: rgba(245, 166, 35, 0.12);
+  font-weight: 700;
+}
+
+html.light-mode .nav-tab-active {
+  color: #1C1C1E !important;
+  border-color: var(--color-gold) !important;
+  background-color: rgba(245, 166, 35, 0.15);
+}
+
+@keyframes cart-bounce {
+  0%, 100% { transform: translate(-50%, 0) scale(1); }
+  50% { transform: translate(-50%, -8px) scale(1.03); }
+}
+.animate-cart-bounce {
+  animation: cart-bounce 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes gold-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(245, 166, 35, 0.35); }
+  70% { box-shadow: 0 0 0 12px rgba(245, 166, 35, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(245, 166, 35, 0); }
+}
+.pulse-gold {
+  animation: gold-pulse 2s infinite;
+}
+
+.bottom-sheet {
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.item-overlay-gradient {
+  background: linear-gradient(to top, rgba(11, 12, 16, 0.75) 0%, rgba(11, 12, 16, 0) 100%);
+}
+
+html.light-mode .item-overlay-gradient {
+  background: linear-gradient(to top, rgba(249, 246, 240, 0.5) 0%, rgba(249, 246, 240, 0) 100%);
+}
+
+input:focus, textarea:focus, select:focus {
+  outline: none;
+  border-color: var(--color-gold) !important;
+  box-shadow: 0 0 0 2px rgba(245, 166, 35, 0.2) !important;
+}
+
+.offer-slide {
+  flex: 0 0 100%;
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+.slider-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.3);
+  transition: all 0.3s ease;
+}
+
+.slider-dot.active {
+  background-color: var(--color-gold);
+  width: 16px;
+  border-radius: 4px;
+}

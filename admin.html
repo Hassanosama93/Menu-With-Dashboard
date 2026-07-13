@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark-mode">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>L'Ambroisie & Gold | Admin Dashboard</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="styles.css">
+
+  <!-- Firebase Compat CDN Libraries -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            gold: {
+              DEFAULT: '#F5A623',
+              light: '#FFD700',
+              dark: '#C87B00',
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-[var(--color-bg)] text-[var(--color-text-primary)] transition-colors duration-300 antialiased font-cairo">
+
+  <!-- Password Protected Login Screen overlay -->
+  <div id="admin-login-overlay" class="fixed inset-0 z-50 bg-[#0B0C10] flex flex-col items-center justify-center p-6 text-center">
+    <div class="glass-card rounded-3xl p-8 max-w-sm w-full border border-gold/30">
+      <div class="inline-flex items-center justify-center w-12 h-12 rounded-full border-2 border-gold/30 bg-white/5 mb-4">
+        <span class="text-gold text-lg">🔑</span>
+      </div>
+      <h2 class="text-xl font-black text-white mb-2">لوحة التحكم السحابية</h2>
+      <p class="text-gray-400 text-xs mb-6">يرجى إدخال كلمة المرور للتحقق من صلاحية الوصول</p>
+      
+      <form id="admin-login-form" class="space-y-4">
+        <input type="password" id="admin-pass-input" required class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm text-center text-white font-bold tracking-widest focus:border-gold" placeholder="••••••••">
+        <button type="submit" class="w-full bg-gold-gradient hover:bg-gold-light text-black font-extrabold py-3 rounded-xl transition-all select-none">
+          تسجيل الدخول
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Dashboard Main Grid wrapper -->
+  <div class="max-w-6xl mx-auto px-4 py-6 space-y-6 hidden" id="dashboard-wrapper">
+    
+    <header class="flex flex-col md:flex-row justify-between items-center gap-4 border-b border-white/5 pb-4">
+      <div class="text-center md:text-right">
+        <h1 class="text-2xl font-black text-gold">لوحة تحكم المطعم والمنيو السحابي 🛠️</h1>
+        <p class="text-xs text-gray-400">إدارة مبيعات الشفت اللحظية، وتعديل المنيو والأسعار الحرة</p>
+      </div>
+      <div class="flex items-center gap-3">
+        <button onclick="toggleTheme()" class="w-9 h-9 rounded-full bg-white/5 border border-[var(--color-card-border)] flex items-center justify-center text-white active:scale-90" id="theme-toggle-btn">🌙</button>
+        <button onclick="logoutAdmin()" class="px-4 py-1.5 rounded-xl bg-red-600/15 border border-red-600/30 text-red-400 text-xs font-bold transition-all">تسجيل الخروج</button>
+      </div>
+    </header>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      
+      <!-- Shift Controls -->
+      <div class="glass-card rounded-2xl p-5 border border-white/5 flex flex-col justify-between">
+        <div>
+          <div class="flex justify-between items-center mb-4 select-none">
+            <span class="text-gray-400 text-xs font-bold uppercase tracking-wider">حالة الشفت الحالي</span>
+            <span id="shift-badge-status" class="text-xs px-2.5 py-1 rounded-full bg-red-500/15 border border-red-500/30 text-red-400 font-bold">مغلق 🔴</span>
+          </div>
+          <p class="text-xs text-gray-500 mb-4 leading-relaxed">عند غلق الشفت، يتم تلقائياً تحويل المنيو للعرض فقط لمنع إرسال طلبات جديدة وتفريغ سلات الزبائن.</p>
+        </div>
+        <div class="flex gap-2">
+          <button id="btn-start-shift" onclick="startShift()" class="flex-1 bg-green-600 hover:bg-green-700 text-white font-bold py-2.5 rounded-xl transition-all text-xs">فتح شفت جديد</button>
+          <button id="btn-end-shift" onclick="endShift()" class="flex-1 bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 rounded-xl transition-all text-xs hidden">إقفال الشفت وتحميل تقرير Excel</button>
+        </div>
+      </div>
+
+      <div class="glass-card rounded-2xl p-5 border border-white/5 md:col-span-2 grid grid-cols-2 md:grid-cols-4 gap-4 text-center select-none">
+        <div class="bg-white/5 p-4 rounded-xl flex flex-col justify-center"><span class="text-gray-400 text-xs mb-1">إجمالي المبيعات</span><span id="stat-sales" class="text-xl font-black text-gold">0 ج.م</span></div>
+        <div class="bg-white/5 p-4 rounded-xl flex flex-col justify-center"><span class="text-gray-400 text-xs mb-1">عدد الطلبات</span><span id="stat-orders" class="text-xl font-black text-white">0 أوردر</span></div>
+        <div class="bg-white/5 p-4 rounded-xl flex flex-col justify-center"><span class="text-gray-400 text-xs mb-1">دليفري</span><span id="stat-delivery" class="text-xl font-black text-white">0</span></div>
+        <div class="bg-white/5 p-4 rounded-xl flex flex-col justify-center"><span class="text-gray-400 text-xs mb-1">تيك أواي</span><span id="stat-takeaway" class="text-xl font-black text-white">0</span></div>
+      </div>
+
+    </div>
+
+    <!-- Active Orders Live Table Queue (POS view) -->
+    <div class="glass-card rounded-2xl p-5 border border-white/5">
+      <h2 class="text-lg font-bold text-white mb-4 flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-green-500 animate-ping"></span>
+        <span>طابور المطبخ والطلبات النشطة (Live Orders)</span>
+      </h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-right text-xs">
+          <thead>
+            <tr class="text-gray-500 border-b border-white/5 font-bold">
+              <th class="pb-3 pr-2">رقم الطلب</th>
+              <th class="pb-3">العميل</th>
+              <th class="pb-3">نوع الاستلام</th>
+              <th class="pb-3">الأصناف المطلوبة</th>
+              <th class="pb-3">الإجمالي الكلي</th>
+              <th class="pb-3">حالة الطلب</th>
+              <th class="pb-3 text-left pl-2">الإجراءات</th>
+            </tr>
+          </thead>
+          <tbody id="orders-live-tbody" class="divide-y divide-white/5"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Sorter & Menu Editor Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      
+      <!-- Category Item listing with Hide/Edit/Delete actions -->
+      <div class="glass-card rounded-2xl p-5 border border-white/5 md:col-span-2 space-y-4">
+        <h2 class="text-base font-bold text-white mb-2">⚙️ إدارة وإتاحة أصناف المنيو الحالية</h2>
+        <div id="admin-menu-manager" class="space-y-4 max-h-[550px] overflow-y-auto pr-2 no-scrollbar divide-y divide-white/5"></div>
+      </div>
+
+      <div class="space-y-6">
+        <!-- Golden Category Reorder list -->
+        <div class="glass-card rounded-2xl p-5 border border-white/5">
+          <h2 class="text-base font-bold text-gold mb-2">📂 ترتيب الأقسام الذهبي</h2>
+          <p class="text-[10px] text-gray-500 mb-3">تحكم في تسلسل الأقسام فوراً؛ اضغط لتغيير ترتيب ظهورها للزبائن</p>
+          <div id="admin-categories-reorder" class="space-y-2 max-h-48 overflow-y-auto no-scrollbar"></div>
+        </div>
+
+        <!-- Add New Item module -->
+        <div class="glass-card rounded-2xl p-5 border border-white/5 h-fit">
+          <h2 class="text-base font-bold text-white mb-4">➕ إضافة صنف جديد للمنيو</h2>
+          <form id="add-item-form" class="space-y-3 text-xs text-right">
+            <div>
+              <label class="block text-gray-400 mb-1">القسم *</label>
+              <select id="add-item-cat" onchange="toggleNewCategoryField('add')" required class="w-full bg-neutral-900 border border-white/10 rounded-xl px-3 py-2.5 text-white">
+                <!-- Loaded dynamically -->
+              </select>
+            </div>
+            
+            <!-- Hidden New Category inputs -->
+            <div id="new-cat-container-add" class="hidden space-y-3 border-l-2 border-gold/50 pl-3">
+              <div>
+                <label class="block text-gold mb-1">اسم القسم الجديد بالعربية *</label>
+                <input type="text" id="new-cat-ar-add" class="w-full bg-white/5 border border-gold/30 rounded-xl px-3 py-2 text-white focus:border-gold">
+              </div>
+              <div>
+                <label class="block text-gold mb-1">اسم القسم الجديد بالإنجليزية *</label>
+                <input type="text" id="new-cat-en-add" class="w-full bg-white/5 border border-gold/30 rounded-xl px-3 py-2 text-white focus:border-gold text-left dir-ltr">
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-gray-400 mb-1">الاسم بالعربية *</label>
+              <input type="text" id="add-item-name-ar" required class="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white focus:border-gold">
+            </div>
+            <div>
+              <label class="block text-gray-400 mb-1">الاسم بالإنجليزية *</label>
+              <input type="text" id="add-item-name-en" required class="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white text-left dir-ltr focus:border-gold">
+            </div>
+            <div>
+              <label class="block text-gray-400 mb-1">الوصف بالعربية *</label>
+              <textarea id="add-item-desc-ar" required rows="2" class="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white focus:border-gold"></textarea>
+            </div>
+            <div>
+              <label class="block text-gray-400 mb-1">الوصف بالإنجليزية *</label>
+              <textarea id="add-item-desc-en" required rows="2" class="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white text-left dir-ltr focus:border-gold"></textarea>
+            </div>
+            <div>
+              <label class="block text-gray-400 mb-1">السعر (ج.م) *</label>
+              <input type="number" id="add-item-price" required class="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white focus:border-gold">
+            </div>
+            
+            <!-- Dual Image uploader -->
+            <div>
+              <label class="block text-gray-400 mb-1">صورة الصنف (اختر طريقة واحدة) *</label>
+              <div class="space-y-2">
+                <input type="file" id="add-item-file" accept="image/*" class="w-full text-xs text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-gold/10 file:text-gold hover:file:bg-gold/20 transition-all">
+                <span class="block text-center text-gray-500 font-bold text-[10px]">أو ضع رابط مباشر</span>
+                <input type="url" id="add-item-image" class="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white text-left dir-ltr focus:border-gold" placeholder="https://example.com/image.jpg">
+              </div>
+            </div>
+            
+            <button type="submit" class="w-full bg-gold-gradient hover:bg-gold-light text-black font-extrabold py-3 rounded-xl transition-all select-none mt-2">حفظ الصنف ونشره فوراً</button>
+          </form>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Cloud Offers Slider Manager (Offers CMS) -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 border-t border-white/5 pt-8">
+      
+      <!-- List Active cloud slider offers -->
+      <div class="glass-card rounded-2xl p-5 border border-white/5 md:col-span-2 space-y-4">
+        <h2 class="text-base font-bold text-white mb-2">⚙️ إدارة العروض المتحركة (Slider Offers) النشطة حالياً</h2>
+        <div id="admin-offers-manager" class="space-y-4 max-h-[400px] overflow-y-auto pr-2 no-scrollbar divide-y divide-white/5"></div>
+      </div>
+
+      <!-- Add New Offer Form module -->
+      <div class="glass-card rounded-2xl p-5 border border-white/5 h-fit">
+        <h2 class="text-base font-bold text-gold mb-4">🎁 إضافة عرض ترويجي جديد (Slider)</h2>
+        <form id="add-offer-form" class="space-y-3 text-xs text-right">
+          <div>
+            <label class="block text-gray-400 mb-1">اسم العرض بالعربية *</label>
+            <input type="text" id="add-offer-name-ar" required class="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white focus:border-gold">
+          </div>
+          <div>
+            <label class="block text-gray-400 mb-1">اسم العرض بالإنجليزية *</label>
+            <input type="text" id="add-offer-name-en" required class="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white text-left dir-ltr focus:border-gold">
+          </div>
+          <div>
+            <label class="block text-gray-400 mb-1">وصف العرض بالعربية *</label>
+            <textarea id="add-offer-desc-ar" required rows="2" class="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white focus:border-gold"></textarea>
+          </div>
+          <div>
+            <label class="block text-gray-400 mb-1">وصف العرض بالإنجليزية *</label>
+            <textarea id="add-offer-desc-en" required rows="2" class="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white text-left dir-ltr focus:border-gold"></textarea>
+          </div>
+          <div>
+            <label class="block text-gray-400 mb-1">السعر الترويجي المكتوب *</label>
+            <input type="number" id="add-offer-price" required class="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white focus:border-gold">
+          </div>
+          
+          <!-- Dual image source for promo offers -->
+          <div>
+            <label class="block text-gray-400 mb-1">صورة العرض الترويجي *</label>
+            <div class="space-y-2">
+              <input type="file" id="add-offer-file" accept="image/*" class="w-full text-xs text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-gold/10 file:text-gold hover:file:bg-gold/20">
+              <span class="block text-center text-gray-500 font-bold text-[10px]">أو ضع رابط مباشر</span>
+              <input type="url" id="add-offer-image" class="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white text-left dir-ltr focus:border-gold" placeholder="https://example.com/promo.jpg">
+            </div>
+          </div>
+          
+          <button type="submit" class="w-full bg-gold-gradient text-black font-extrabold py-3 rounded-xl transition-all select-none mt-2">حفظ العرض ونشره فوراً</button>
+        </form>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Edit Item Modal Sheet -->
+  <div id="edit-item-modal" class="fixed inset-0 z-50 flex items-center justify-center hidden">
+    <div class="absolute inset-0 bg-black/80 backdrop-blur-sm" onclick="closeEditModal()"></div>
+    <div class="relative z-10 w-[92%] max-w-md bg-[var(--color-modal-bg)] border border-white/10 rounded-3xl p-6 shadow-2xl flex flex-col max-h-[85vh]">
+      <div class="flex items-center justify-between border-b border-white/5 pb-3 mb-3 flex-shrink-0">
+        <h3 class="font-bold text-base text-gold">✏️ تعديل صنف المنيو</h3>
+        <button onclick="closeEditModal()" class="w-8 h-8 rounded-full bg-white/5 border border-white/5 flex items-center justify-center text-gray-400 hover:text-white">&times;</button>
+      </div>
+      
+      <div class="flex-grow overflow-y-auto pr-1 no-scrollbar space-y-3 text-xs text-right">
+        <form id="edit-item-form" class="space-y-3">
+          <div>
+            <label class="block text-gray-400 mb-1">الاسم بالعربية *</label>
+            <input type="text" id="edit-item-name-ar" required class="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white focus:border-gold">
+          </div>
+          <div>
+            <label class="block text-gray-400 mb-1">الاسم بالإنجليزية *</label>
+            <input type="text" id="edit-item-name-en" required class="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white text-left dir-ltr focus:border-gold">
+          </div>
+          <div>
+            <label class="block text-gray-400 mb-1">الوصف بالعربية *</label>
+            <textarea id="edit-item-desc-ar" required rows="2" class="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white focus:border-gold"></textarea>
+          </div>
+          <div>
+            <label class="block text-gray-400 mb-1">الوصف بالإنجليزية *</label>
+            <textarea id="edit-item-desc-en" required rows="2" class="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white text-left dir-ltr focus:border-gold"></textarea>
+          </div>
+          <div>
+            <label class="block text-gray-400 mb-1">السعر (ج.م) *</label>
+            <input type="number" id="edit-item-price" required class="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white focus:border-gold">
+          </div>
+          
+          <div>
+            <label class="block text-gray-400 mb-1">تحديث صورة الصنف (اختياري)</label>
+            <div class="space-y-2">
+              <input type="file" id="edit-item-file" accept="image/*" class="w-full text-xs text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-gold/10 file:text-gold">
+              <span class="block text-center text-gray-500 font-bold text-[10px]">أو رابط جديد</span>
+              <input type="url" id="edit-item-image" class="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white text-left dir-ltr focus:border-gold" placeholder="رابط الصورة الحالي محفوظ">
+            </div>
+          </div>
+          
+          <button type="submit" class="w-full bg-gold-gradient text-black font-extrabold py-3 rounded-xl transition-all mt-2 select-none">حفظ التغييرات ونشرها</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="admin.js"></script>
+</body>
+</html>
